@@ -280,9 +280,8 @@ async def metrics():
 @app.post("/api/v2/generate", response_model=GenerationResponse, tags=["Generation"])
 async def generate_sync(
     request: Request,
-    # JSON body path
-    body: Optional[GenerationRequest] = None,
-    # Form/multipart path
+    # Form/multipart path (JSON is read from the request below: FastAPI cannot
+    # combine a JSON body parameter with Form/File parameters)
     text: Optional[str] = Form(None),
     settings_json: Optional[str] = Form(None, alias="settings"),
     ref_audio: Optional[UploadFile] = File(None),
@@ -296,9 +295,19 @@ async def generate_sync(
       • `multipart/form-data` with text, settings, and optional ref_audio file
     """
     # ── Parse inputs ────────────────────────────────────────────────────────
+    body: Optional[GenerationRequest] = None
+    if request.headers.get("content-type", "").startswith("application/json"):
+        from fastapi.exceptions import RequestValidationError
+        from pydantic import ValidationError
+        try:
+            body = GenerationRequest.model_validate(await request.json())
+        except json.JSONDecodeError as exc:
+            raise HTTPException(400, f"Invalid JSON body: {exc}")
+        except ValidationError as exc:
+            raise RequestValidationError(exc.errors())
+
     if body is not None:
         # JSON path
-        from schemas import GenerationSettings
         gen_text = body.text
         gen_settings = body.settings
         ref_path: Optional[str] = None

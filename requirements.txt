@@ -23,7 +23,7 @@ onnx>=1.16.0
 onnxruntime-gpu>=1.19.0   # swap to onnxruntime for CPU-only
 
 # ─── Database / Persistence ────────────────────────────────────────────────────
-sqlalchemy>=2.0.36
+sqlalchemy[asyncio]>=2.0.36
 aiosqlite>=0.20.0
 alembic>=1.13.3
 

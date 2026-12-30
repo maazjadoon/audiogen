@@ -28,6 +28,7 @@ os.environ.setdefault("OUTPUT_DIR", "./test_outputs")
 os.environ.setdefault("HF_TOKEN", "hf_test_token")
 os.environ.setdefault("API_KEY_ENABLED", "false")
 os.environ.setdefault("METRICS_ENABLED", "false")
+os.environ.setdefault("RATE_LIMIT", "10000")  # the suite sends more than 20 requests a minute
 
 from app import app
 from database import Base, GenerationJob, _engine, get_db, init_db

@@ -1,0 +1,4 @@
+[run]
+omit =
+    tests/*
+    hf_cache/*
