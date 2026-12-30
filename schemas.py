@@ -6,6 +6,8 @@ from __future__ import annotations
 from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
+from config import get_settings
+
 
 # ── Generation request ─────────────────────────────────────────────────────────
 class GenerationSettings(BaseModel):
@@ -78,7 +80,7 @@ class VoiceBlendRequest(BaseModel):
 
 
 class GenerationRequest(BaseModel):
-    text: str = Field(..., min_length=1, max_length=5000)
+    text: str = Field(..., min_length=1, max_length=get_settings().max_text_length)
     settings: GenerationSettings = Field(default_factory=GenerationSettings)
 
     @field_validator("text")
